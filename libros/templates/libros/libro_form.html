@@ -1,22 +1,27 @@
-
 {% extends "libros/base.html" %}
+{% load static %}
 
-{% block title %}{{ accion }} libro | Biblioteca{% endblock %}
+{% block title %}{{ accion }} libro | Biblioteca ASCII{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'libros/libro_form.css' %}">
+{% endblock %}
+
+{% block window_title %}~/biblioteca/{{ accion|lower }}-libro{% endblock %}
 
 {% block content %}
-
-{% load static %}
-<link rel="stylesheet" href="{% static 'libros/libro_form.css' %}">
 
 <div class="book-form-container">
 
     <div class="form-heading">
-        <div class="form-icon">📚</div>
+        <div class="form-icon" aria-hidden="true">
+            {% if accion == "Crear" %}[+]{% else %}[~]{% endif %}
+        </div>
 
         <div>
-            <h2>{{ accion }} libro</h2>
+            <h2>// {{ accion }} libro</h2>
             <p>
-                Completa la información del libro.
+                &gt; Completa la información del registro.
                 Todos los datos serán validados por el servidor.
             </p>
         </div>
@@ -27,6 +32,7 @@
 
         {% if form.non_field_errors %}
             <div class="form-errors" role="alert">
+                <strong>[ ! ] Revisa el formulario:</strong>
                 {{ form.non_field_errors }}
             </div>
         {% endif %}
@@ -35,9 +41,10 @@
             <div class="field-group">
 
                 <label for="{{ field.id_for_label }}">
+                    <span class="prompt-arrow" aria-hidden="true">&gt;</span>
                     {{ field.label }}
                     {% if field.field.required %}
-                        <span aria-label="Obligatorio">*</span>
+                        <span class="required-mark" aria-label="Obligatorio">*</span>
                     {% endif %}
                 </label>
 
@@ -45,7 +52,7 @@
 
                 {% if field.help_text %}
                     <small class="field-help">
-                        {{ field.help_text }}
+                        // {{ field.help_text }}
                     </small>
                 {% endif %}
 
@@ -62,11 +69,11 @@
             <a
                 href="{% url 'libro_list' %}"
                 class="form-btn btn-cancel">
-                Cancelar
+                [ CANCELAR ]
             </a>
 
             <button type="submit" class="form-btn btn-save">
-                Guardar libro
+                [ GUARDAR LIBRO ]
             </button>
         </div>
     </form>

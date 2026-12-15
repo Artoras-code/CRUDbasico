@@ -1,52 +1,54 @@
-
 {% extends "libros/base.html" %}
+{% load static %}
 
-{% block title %}Eliminar libro | Biblioteca{% endblock %}
+{% block title %}Eliminar libro | Biblioteca ASCII{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'libros/libro_confirm_delete.css' %}">
+{% endblock %}
+
+{% block window_title %}~/biblioteca/eliminar-libro{% endblock %}
 
 {% block content %}
-
-{% load static %}
-<link rel="stylesheet" href="{% static 'libros/libro_confirm_delete.css' %}">
 
 <div class="delete-container">
 
     <div class="delete-heading">
-        <div class="delete-icon">🗑️</div>
+        <pre class="delete-ascii" aria-hidden="true">  .-----------.
+  |  [  !  ]  |
+  |  BORRAR?  |
+  '-----------'</pre>
 
         <h2>¿Eliminar este libro?</h2>
 
         <p>
-            Estás a punto de eliminar un registro
-            de la biblioteca.
+            &gt; Estás a punto de quitar un registro del catálogo.
         </p>
     </div>
 
     <div class="delete-book-info">
         <div class="delete-book-label">
-            Libro seleccionado
+            :: libro seleccionado ::
         </div>
 
         <div class="delete-book-title">
-            📖 {{ libro.titulo }}
+            [ {{ libro.titulo }} ]
         </div>
 
         <div class="delete-book-details">
-            Año: {{ libro.anio_publicacion }}
-            · ISBN: {{ libro.isbn }}
+            Año: {{ libro.anio_publicacion }} · ISBN: {{ libro.isbn }}
         </div>
     </div>
 
     <div class="delete-warning" role="alert">
-        <span class="delete-warning-icon">⚠️</span>
+        <span class="delete-warning-icon" aria-hidden="true">[!]</span>
 
         <div>
             <strong>Esta acción es permanente</strong>
 
             <p>
-                Si confirmas la eliminación, el registro
-                será eliminado de la biblioteca.
-                Esta operación no se puede deshacer
-                desde la aplicación.
+                Si confirmas la eliminación, el registro será borrado de la
+                base de datos y no podrá recuperarse desde la aplicación.
             </p>
         </div>
     </div>
@@ -58,13 +60,13 @@
             <a
                 href="{% url 'libro_list' %}"
                 class="delete-btn delete-cancel">
-                Cancelar
+                [ CANCELAR ]
             </a>
 
             <button
                 type="submit"
                 class="delete-btn delete-confirm">
-                Sí, eliminar libro
+                [ SÍ, ELIMINAR LIBRO ]
             </button>
         </div>
     </form>

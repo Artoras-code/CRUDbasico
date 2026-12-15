@@ -1,24 +1,27 @@
-
 {% extends "libros/base.html" %}
+{% load static %}
 
-{% block title %}Catálogo de libros | Biblioteca{% endblock %}
+{% block title %}Catálogo de libros | Biblioteca ASCII{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'libros/libro_list.css' %}">
+{% endblock %}
+
+{% block window_title %}~/biblioteca/catalogo{% endblock %}
 
 {% block content %}
 
-{% load static %}
-<link rel="stylesheet" href="{% static 'libros/libro_list.css' %}">
-
 <div class="books-heading">
     <div>
-        <h2>📖 Catálogo de libros</h2>
+        <h2>// Catálogo de libros</h2>
         <p class="books-subtitle">
-            Consulta y administra los registros de la biblioteca.
+            &gt; Consulta y administra los registros activos de la biblioteca.
         </p>
     </div>
 
     {% if perms.libros.add_libro %}
         <a href="{% url 'libro_create' %}" class="add-book-btn">
-            + Nuevo libro
+            [ + NUEVO LIBRO ]
         </a>
     {% endif %}
 </div>
@@ -27,7 +30,7 @@
     <table class="books-table">
         <thead>
             <tr>
-                <th>Título</th>
+                <th># Título</th>
                 <th>Año</th>
                 <th>ISBN</th>
                 <th>Estado</th>
@@ -44,7 +47,9 @@
                         </span>
                     </td>
 
-                    <td>{{ l.anio_publicacion }}</td>
+                    <td>
+                        <span class="year-value">{{ l.anio_publicacion }}</span>
+                    </td>
 
                     <td>
                         <span class="isbn-value">
@@ -54,6 +59,13 @@
 
                     <td>
                         <span class="status-badge status-{{ l.estado }}">
+                            {% if l.estado == "disponible" %}
+                                [*]
+                            {% elif l.estado == "prestado" %}
+                                [~]
+                            {% else %}
+                                [!]
+                            {% endif %}
                             {{ l.get_estado_display }}
                         </span>
                     </td>
@@ -65,7 +77,7 @@
                                 <a
                                     class="action-link edit-link"
                                     href="{% url 'libro_update' l.pk %}">
-                                    Editar
+                                    [ EDITAR ]
                                 </a>
                             {% endif %}
 
@@ -73,13 +85,13 @@
                                 <a
                                     class="action-link delete-link"
                                     href="{% url 'libro_delete' l.pk %}">
-                                    Eliminar
+                                    [ ELIMINAR ]
                                 </a>
                             {% endif %}
 
                             {% if not perms.libros.change_libro and not perms.libros.delete_libro %}
                                 <span class="solo-lectura">
-                                    Solo lectura
+                                    [ SOLO LECTURA ]
                                 </span>
                             {% endif %}
 
@@ -89,8 +101,11 @@
             {% empty %}
                 <tr>
                     <td colspan="5" class="empty-library">
-                        <span class="empty-icon">📚</span>
-                        No hay libros registrados.
+                        <pre class="empty-ascii" aria-hidden="true">.---------------------.
+|   (  catalogo  )    |
+|   [   vacio!   ]    |
+'---------------------'</pre>
+                        <p class="empty-text">No hay libros registrados todavía.</p>
                     </td>
                 </tr>
             {% endfor %}
@@ -99,7 +114,7 @@
 </div>
 
 <p class="books-footer">
-    Biblioteca · Sistema de gestión de libros
+    +-- registros mostrados: {{ libros|length }} · sistema de gestión de libros --+
 </p>
 
 {% endblock %}
