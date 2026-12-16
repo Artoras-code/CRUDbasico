@@ -1,8 +1,15 @@
-
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 
+import dj_database_url
 from dotenv import load_dotenv
+
+
+def _env_bool(value, default=False):
+    if value is None:
+        return default
+    return str(value).strip().lower() in {"1", "true", "yes", "on"}
 
 
 # =====================================================
@@ -19,25 +26,47 @@ load_dotenv(BASE_DIR / ".env")
 # CONFIGURACIÓN DE SEGURIDAD
 # =====================================================
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
+_debug_raw = os.environ.get("DEBUG")
+if _debug_raw is None:
+    _debug_raw = os.environ.get("DJANGO_DEBUG")
+DEBUG = _env_bool(_debug_raw, default=False)
 
 # La clave secreta debe venir del entorno.
 # Nunca utilizar una clave fija en el repositorio.
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+SECRET_KEY = (
+    os.environ.get("SECRET_KEY")
+    or os.environ.get("DJANGO_SECRET_KEY")
+)
 
 if not SECRET_KEY:
     raise RuntimeError(
-        "Falta la variable de entorno DJANGO_SECRET_KEY."
+        "Falta la variable de entorno SECRET_KEY (o DJANGO_SECRET_KEY)."
     )
 
+_hosts_raw = (
+    os.environ.get("ALLOWED_HOSTS")
+    or os.environ.get("DJANGO_ALLOWED_HOSTS")
+    or "localhost,127.0.0.1"
+)
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.environ.get(
-        "DJANGO_ALLOWED_HOSTS",
-        "localhost,127.0.0.1"
-    ).split(",")
+    for host in _hosts_raw.split(",")
     if host.strip()
 ]
+
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+if RENDER_EXTERNAL_HOSTNAME:
+    render_origin = f"https://{RENDER_EXTERNAL_HOSTNAME}"
+    if render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(render_origin)
 
 
 # =====================================================
@@ -52,6 +81,11 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
+    # API REST y CORS
+    "corsheaders",
+    "rest_framework",
+    "rest_framework.authtoken",
+
     # Aplicación del CRUD
     "libros",
 ]
@@ -61,10 +95,10 @@ INSTALLED_APPS = [
 # MIDDLEWARE
 # =====================================================
 
-
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
     "config.security_middleware.ContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -73,6 +107,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
 
 # =====================================================
 # URLS Y PLANTILLAS
@@ -99,20 +134,82 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 
-
 # =====================================================
-# BASE DE DATOS
+# BASE DE DATOS (PostgreSQL vía DATABASE_URL o SQLite local)
 # =====================================================
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.environ.get(
-            "DJANGO_DB_PATH",
-            str(BASE_DIR / "db.sqlite3"),
-        ),
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+
+if DATABASE_URL:
+    _parsed_db = urlparse(DATABASE_URL)
+    _is_postgres = _parsed_db.scheme in {"postgres", "postgresql"}
+    _is_local_host = (_parsed_db.hostname or "") in {"localhost", "127.0.0.1", "postgres"}
+    _has_sslmode = "sslmode=" in (_parsed_db.query or "")
+    _ssl_require = _is_postgres and not _is_local_host and not _has_sslmode
+
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            ssl_require=_ssl_require,
+        )
     }
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": os.environ.get(
+                "DJANGO_DB_PATH",
+                str(BASE_DIR / "db.sqlite3"),
+            ),
+        }
+    }
+
+
+# =====================================================
+# API REST Y POLÍTICA CORS
+# =====================================================
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+    "DEFAULT_RENDERER_CLASSES": [
+        "rest_framework.renderers.JSONRenderer",
+    ],
 }
+
+CORS_ALLOW_ALL_ORIGINS = False
+
+_cors_env = os.environ.get("CORS_ALLOWED_ORIGINS")
+if _cors_env is not None:
+    CORS_ALLOWED_ORIGINS = [
+        origin.strip()
+        for origin in _cors_env.split(",")
+        if origin.strip()
+    ]
+elif DEBUG:
+    CORS_ALLOWED_ORIGINS = ["http://localhost:5500"]
+else:
+    CORS_ALLOWED_ORIGINS = []
+
+CORS_ALLOW_METHODS = [
+    "GET",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE",
+    "OPTIONS",
+]
+
+CORS_ALLOW_HEADERS = [
+    "authorization",
+    "content-type",
+]
+
 
 # =====================================================
 # VALIDACIÓN DE CONTRASEÑAS
@@ -199,7 +296,7 @@ LOGOUT_REDIRECT_URL = "login"
 
 
 # =====================================================
-# SEGURIDAD DE COOKIES Y SESIONES
+# SEGURIDAD DE COOKIES, SESIONES Y PROXY HTTPS
 # =====================================================
 
 # Impide que JavaScript acceda a las cookies.
@@ -221,6 +318,9 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
+# Render termina TLS en su proxy y reenvía X-Forwarded-Proto.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 # Impide que la aplicación sea embebida en iframes.
 X_FRAME_OPTIONS = "DENY"
 
@@ -230,12 +330,13 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 
 # HTTPS debe activarse solamente cuando el entorno
 # esté correctamente configurado para utilizar TLS.
-SECURE_SSL_REDIRECT = (
-    os.environ.get("DJANGO_SECURE_SSL_REDIRECT", "0") == "1"
+SECURE_SSL_REDIRECT = _env_bool(
+    os.environ.get("DJANGO_SECURE_SSL_REDIRECT"),
+    default=False,
 )
+SECURE_REDIRECT_EXEMPT = [r"^healthz/$"]
 
 # HSTS se configura cuando exista HTTPS real.
 SECURE_HSTS_SECONDS = 0
-
 
 WHITENOISE_ALLOW_ALL_ORIGINS = False

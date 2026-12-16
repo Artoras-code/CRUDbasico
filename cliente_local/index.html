@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cliente Web Local | API Biblioteca ASCII</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="top-bar">
+        <div class="container top-content">
+            <div class="brand-wrap">
+                <pre class="brand-ascii" aria-hidden="true"> ___
+[API]
+[___]</pre>
+                <div>
+                    <h1>CLIENTE_LOCAL :: API BIBLIOTECA</h1>
+                    <p class="subtitle">// laboratorio local cliente/API · pruebas P1–P4 y CORS</p>
+                </div>
+            </div>
+
+            <div class="origin-box">
+                <span class="badge-label">ORIGEN DEL CLIENTE</span>
+                <strong id="client-origin">detectando...</strong>
+            </div>
+        </div>
+    </header>
+
+    <main class="container grid-layout">
+        <!-- CONFIGURACIÓN Y AUTENTICACIÓN (P3) -->
+        <section class="panel">
+            <div class="panel-bar">
+                <span>+--[ 1. CONEXIÓN Y AUTENTICACIÓN (P2 / P3) ]</span>
+                <span class="bar-line"></span>
+                <span>[ TOKEN ]--+</span>
+            </div>
+            <div class="panel-body">
+                <div class="field-row">
+                    <label for="api-base">&gt; URL base de la API Django</label>
+                    <input id="api-base" type="url" value="http://localhost:8000" autocomplete="off">
+                </div>
+
+                <form id="login-form" class="inline-form" novalidate>
+                    <div class="field-row">
+                        <label for="login-username">&gt; Usuario (normal, no superusuario)</label>
+                        <input id="login-username" type="text" placeholder="ej: ana_editora" autocomplete="off">
+                    </div>
+                    <div class="field-row">
+                        <label for="login-password">&gt; Contraseña</label>
+                        <input id="login-password" type="password" placeholder="••••••••••" autocomplete="off">
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary">[ -&gt; OBTENER TOKEN ]</button>
+                        <button type="button" id="btn-anonymous" class="btn btn-secondary">[ MODO ANÓNIMO (P3) ]</button>
+                        <button type="button" id="btn-bad-token" class="btn btn-warn">[ TOKEN INVÁLIDO (P3) ]</button>
+                    </div>
+                </form>
+
+                <div class="session-strip">
+                    <span><strong>Estado:</strong> <span id="session-user">ANÓNIMO (sin token)</span></span>
+                    <span><strong>Token:</strong> <code id="session-token">[ninguno]</code></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONSULTA Y ESCRITURA (P1) -->
+        <section class="panel">
+            <div class="panel-bar">
+                <span>+--[ 2. MIS LIBROS PRIVADOS · CRUD (P1) ]</span>
+                <span class="bar-line"></span>
+                <span>[ API ]--+</span>
+            </div>
+            <div class="panel-body">
+                <div class="section-actions">
+                    <button type="button" id="btn-list" class="btn btn-primary">[ GET /api/libros/ · LISTAR ]</button>
+                    <button type="button" id="btn-healthz" class="btn btn-secondary">[ GET /healthz/ ]</button>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="ascii-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Título</th>
+                                <th>Año</th>
+                                <th>ISBN</th>
+                                <th>Estado</th>
+                                <th>Propietario</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="books-tbody">
+                            <tr>
+                                <td colspan="7" class="empty-cell">Pulsa [ GET /api/libros/ · LISTAR ] para consultar la API.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <hr class="dashed-divider">
+
+                <h2 class="sub-heading">// Crear libro (POST /api/libros/) · Prueba válida e inválida (P1)</h2>
+                <form id="book-form" class="book-grid" novalidate>
+                    <div class="field-row">
+                        <label for="book-titulo">&gt; Título</label>
+                        <input id="book-titulo" type="text" placeholder="Ej: Ficciones">
+                    </div>
+                    <div class="field-row">
+                        <label for="book-anio">&gt; Año de publicación</label>
+                        <input id="book-anio" type="number" placeholder="1944">
+                    </div>
+                    <div class="field-row">
+                        <label for="book-isbn">&gt; ISBN (10 o 13 dígitos)</label>
+                        <input id="book-isbn" type="text" placeholder="978-8420633121">
+                    </div>
+                    <div class="field-row">
+                        <label for="book-estado">&gt; Estado</label>
+                        <select id="book-estado">
+                            <option value="disponible">Disponible</option>
+                            <option value="prestado">Prestado</option>
+                            <option value="reservado">Reservado</option>
+                        </select>
+                    </div>
+                    <div class="btn-group full-span">
+                        <button type="submit" class="btn btn-primary">[ POST /api/libros/ · CREAR ]</button>
+                        <button type="button" id="btn-fill-invalid" class="btn btn-warn">[ LLENAR ENTRADA INVÁLIDA (P1) ]</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- PRUEBA DE ACCESO DIRECTO / IDOR (P4) -->
+        <section class="panel">
+            <div class="panel-bar">
+                <span>+--[ 3. PRUEBA DE RECURSO PRIVADO POR ID (P4 / IDOR) ]</span>
+                <span class="bar-line"></span>
+                <span>[ 403 ]--+</span>
+            </div>
+            <div class="panel-body">
+                <p class="helper-text">
+                    // Inicia sesión como otro usuario normal (ej. bruno_editor) e intenta acceder o modificar el ID de un libro privado de ana_editora.
+                </p>
+                <div class="idor-controls">
+                    <div class="field-row">
+                        <label for="target-id">&gt; ID objetivo (/api/libros/&lt;id&gt;/)</label>
+                        <input id="target-id" type="number" min="1" placeholder="Ej: 1">
+                    </div>
+                    <div class="field-row">
+                        <label for="patch-titulo">&gt; Nuevo título (para PATCH)</label>
+                        <input id="patch-titulo" type="text" value="Intento de modificación no autorizada">
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button type="button" id="btn-get-id" class="btn btn-secondary">[ GET /api/libros/&lt;id&gt;/ ]</button>
+                    <button type="button" id="btn-patch-id" class="btn btn-warn">[ PATCH /api/libros/&lt;id&gt;/ ]</button>
+                    <button type="button" id="btn-delete-id" class="btn btn-danger">[ DELETE /api/libros/&lt;id&gt;/ ]</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONSOLA HTTP -->
+        <section class="panel">
+            <div class="panel-bar">
+                <span>+--[ 4. RESPUESTA HTTP Y DIAGNÓSTICO ]</span>
+                <span class="bar-line"></span>
+                <span id="http-status-badge">[ ESPERANDO ]--+</span>
+            </div>
+            <div class="panel-body">
+                <div class="http-meta">
+                    <span><strong>Petición:</strong> <code id="last-request">—</code></span>
+                    <span><strong>Estado HTTP:</strong> <code id="last-status">—</code></span>
+                </div>
+                <pre id="http-output" class="console-output">Esperando petición a la API...</pre>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        :: Cliente Web Local ASCII · Desarrollo Seguro · Evaluación 4 ::
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

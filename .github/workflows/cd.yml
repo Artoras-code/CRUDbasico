@@ -1,0 +1,98 @@
+name: CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  desplegar-render:
+    name: CD - Publicar y Verificar Render
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+
+    env:
+      EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
+      APP_URL: ${{ vars.APP_URL }}
+
+    steps:
+      - name: Verificar configuración de secreto y variable pública
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "Error: falta el secret RENDER_DEPLOY_HOOK en GitHub Actions."
+            exit 1
+          fi
+          if [ -z "$APP_URL" ]; then
+            echo "Error: falta la variable APP_URL en GitHub Actions."
+            exit 1
+          fi
+          echo "Destino configurado: $APP_URL"
+          echo "Commit aprobado por CI: $EXPECTED_SHA"
+
+      - name: Disparar despliegue en Render mediante Deploy Hook
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          HTTP_CODE=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "$RENDER_DEPLOY_HOOK")
+          echo "Respuesta HTTP del Deploy Hook de Render: $HTTP_CODE"
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            echo "Error al disparar el Deploy Hook de Render."
+            exit 1
+          fi
+
+      - name: Verificar disponibilidad de base de datos y SHA publicado en /healthz/
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import time
+          import urllib.error
+          import urllib.request
+
+          app_url = os.environ["APP_URL"].rstrip("/")
+          expected_sha = os.environ["EXPECTED_SHA"]
+          health_url = f"{app_url}/healthz/"
+
+          print(f"Verificando {health_url} para el commit {expected_sha}...")
+          time.sleep(20)
+
+          max_attempts = 30
+          delay_seconds = 15
+
+          for attempt in range(1, max_attempts + 1):
+              try:
+                  req = urllib.request.Request(health_url, headers={"Accept": "application/json"})
+                  with urllib.request.urlopen(req, timeout=15) as resp:
+                      status = resp.status
+                      body = json.loads(resp.read().decode("utf-8"))
+                  print(
+                      f"[Intento {attempt}/{max_attempts}] HTTP {status} | "
+                      f"status={body.get('status')} | db={body.get('database')} | "
+                      f"revision={body.get('revision')}"
+                  )
+                  if (
+                      status == 200
+                      and body.get("status") == "ok"
+                      and body.get("database") == "ok"
+                      and body.get("revision") == expected_sha
+                  ):
+                      print("Despliegue verificado correctamente: BD disponible y SHA coincide.")
+                      sys.exit(0)
+              except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+                  print(f"[Intento {attempt}/{max_attempts}] Aún no disponible ({type(exc).__name__}).")
+
+              time.sleep(delay_seconds)
+
+          print(f"Tiempo agotado esperando la revisión {expected_sha} en {health_url}.")
+          sys.exit(1)
+          PY
