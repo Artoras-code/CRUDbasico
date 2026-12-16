@@ -40,7 +40,9 @@ def libro_create(request):
         form = LibroForm(request.POST)
 
         if form.is_valid():
-            form.save()
+            libro = form.save(commit=False)
+            libro.propietario = request.user
+            libro.save()
 
             messages.success(
                 request,

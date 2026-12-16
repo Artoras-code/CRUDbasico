@@ -1,0 +1,355 @@
+:root {
+    --bg: #E4EEEA;
+    --surface: #F7FBF9;
+    --surface-pure: #FFFFFF;
+    --sage: #A9CDB8;
+    --sage-soft: #D6E7DE;
+    --teal: #3E8E7E;
+    --teal-hover: #2E7365;
+    --pine: #123B36;
+    --muted: #3A5F59;
+    --danger: #B83B2A;
+    --danger-bg: #FCECE9;
+    --warn: #8A540E;
+    --warn-bg: #FBF1DC;
+    --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Mono", Consolas, "Courier New", monospace;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(18, 59, 54, 0.14) 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: var(--pine);
+    font-family: var(--font-mono);
+    line-height: 1.5;
+}
+
+.container {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.top-bar {
+    background: var(--surface);
+    border-bottom: 2px solid var(--pine);
+    box-shadow: 0 4px 0 var(--sage);
+    padding: 14px 0;
+}
+
+.top-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand-ascii {
+    margin: 0;
+    padding: 6px 8px;
+    background: var(--sage);
+    border: 2px solid var(--pine);
+    box-shadow: 3px 3px 0 var(--pine);
+    font-size: 0.65rem;
+    line-height: 1.05;
+    font-weight: 800;
+}
+
+.brand-wrap h1 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.subtitle {
+    margin: 2px 0 0;
+    color: var(--teal);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.origin-box {
+    padding: 8px 14px;
+    background: var(--sage);
+    border: 2px solid var(--pine);
+    box-shadow: 3px 3px 0 var(--pine);
+    font-size: 0.82rem;
+}
+
+.badge-label {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--muted);
+}
+
+.grid-layout {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding-top: 26px;
+    padding-bottom: 44px;
+}
+
+.panel {
+    background: var(--surface);
+    border: 2px solid var(--pine);
+    box-shadow: 6px 6px 0 var(--sage);
+}
+
+.panel-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    background: var(--pine);
+    color: var(--bg);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.bar-line {
+    flex: 1;
+    border-top: 2px dashed var(--sage);
+    opacity: 0.75;
+}
+
+.panel-body {
+    padding: 20px;
+}
+
+.field-row {
+    margin-bottom: 14px;
+}
+
+.field-row label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+input,
+select {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    background: var(--surface-pure);
+    border: 2px solid var(--pine);
+    color: var(--pine);
+    font: inherit;
+    font-size: 0.86rem;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 3px 3px 0 var(--sage);
+}
+
+.inline-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+
+.inline-form .btn-group {
+    grid-column: 1 / -1;
+}
+
+.book-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+}
+
+.idor-controls {
+    display: grid;
+    grid-template-columns: minmax(180px, 240px) 1fr;
+    gap: 12px;
+}
+
+.full-span {
+    grid-column: 1 / -1;
+}
+
+.btn-group,
+.section-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.btn {
+    padding: 9px 14px;
+    border: 2px solid var(--pine);
+    box-shadow: 3px 3px 0 var(--pine);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+}
+
+.btn:hover {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 var(--pine);
+}
+
+.btn-primary {
+    background: var(--teal);
+    color: var(--surface-pure);
+}
+
+.btn-primary:hover {
+    background: var(--teal-hover);
+}
+
+.btn-secondary {
+    background: var(--surface-pure);
+    color: var(--pine);
+}
+
+.btn-secondary:hover {
+    background: var(--sage-soft);
+}
+
+.btn-warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-color: var(--warn);
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: var(--surface-pure);
+}
+
+.btn-mini {
+    padding: 4px 8px;
+    font-size: 0.74rem;
+    box-shadow: none;
+}
+
+.session-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+    padding: 10px 14px;
+    background: var(--sage-soft);
+    border: 2px dashed var(--pine);
+    font-size: 0.82rem;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    border: 2px solid var(--pine);
+    background: var(--surface-pure);
+}
+
+.ascii-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 640px;
+}
+
+.ascii-table thead {
+    background: var(--sage-soft);
+    border-bottom: 2px solid var(--pine);
+}
+
+.ascii-table th,
+.ascii-table td {
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 0.82rem;
+    border-right: 1px dashed var(--sage);
+    border-top: 1px dashed var(--sage);
+}
+
+.ascii-table th:last-child,
+.ascii-table td:last-child {
+    border-right: none;
+}
+
+.empty-cell {
+    text-align: center !important;
+    color: var(--muted);
+    padding: 20px !important;
+}
+
+.dashed-divider {
+    border: 0;
+    border-top: 2px dashed var(--sage);
+    margin: 22px 0 16px;
+}
+
+.sub-heading {
+    margin: 0 0 14px;
+    font-size: 0.96rem;
+    color: var(--pine);
+}
+
+.helper-text {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.http-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 12px;
+    font-size: 0.82rem;
+}
+
+.console-output {
+    margin: 0;
+    padding: 14px;
+    min-height: 120px;
+    max-height: 360px;
+    overflow: auto;
+    background: var(--pine);
+    color: var(--bg);
+    border: 2px solid var(--pine);
+    font-size: 0.8rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.footer {
+    border-top: 2px solid var(--pine);
+    background: var(--surface);
+    padding: 14px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+@media (max-width: 640px) {
+    .idor-controls {
+        grid-template-columns: 1fr;
+    }
+}
