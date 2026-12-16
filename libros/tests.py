@@ -414,8 +414,7 @@ class ApiSeguridadTests(TestCase):
             **self._auth_header(self.token_ana),
         )
 
-        # Falla intencional en rama de práctica para demostrar rechazo por CI
-        self.assertEqual(resp.status_code, 201)
+        self.assertEqual(resp.status_code, 400)
         errores = resp.json()
         self.assertIn("titulo", errores)
         self.assertIn("anio_publicacion", errores)
