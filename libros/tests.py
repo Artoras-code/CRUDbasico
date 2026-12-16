@@ -138,7 +138,7 @@ class VistaBackendTests(TestCase):
 class AutenticacionAutorizacionTests(TestCase):
 
     def setUp(self):
-        self.libro = Libro.objects.create(**datos())
+        self.libro = Libro.objects.create(**datos(isbn="9780307474728"))
 
     def test_anonimo_no_puede_ver_listado(self):
         respuesta = self.client.get(reverse("libro_list"))
